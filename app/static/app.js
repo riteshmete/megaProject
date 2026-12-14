@@ -87,6 +87,27 @@ function showResults(data) {
         clauses.appendChild(item);
     });
 
+    // Laws: the name links to the official text. The link always comes from our
+    // checked list on the server (services/laws.py), never from the AI.
+    const relatedLaws = document.getElementById("relatedLaws");
+    relatedLaws.innerHTML = "";
+    (data.related_laws || []).forEach(function (law) {
+        const item = makeElement("div", "", "item");
+        const link = makeElement("a", law.name);
+        link.href = law.url;
+        link.target = "_blank";     // open in a new tab
+        link.rel = "noopener";
+        const title = makeElement("strong");
+        title.appendChild(link);
+        item.appendChild(title);
+        if (law.clause) item.appendChild(makeElement("div", "About: " + law.clause, "small-note"));
+        item.appendChild(makeElement("div", law.why));
+        relatedLaws.appendChild(item);
+    });
+    if (relatedLaws.children.length === 0) {
+        relatedLaws.textContent = "No laws from our list clearly match this document.";
+    }
+
     answers.innerHTML = "";   // old answers belong to the old document
     clearError(askError);
     results.hidden = false;

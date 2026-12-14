@@ -1,6 +1,6 @@
 # OpenLaw
 
-Upload a legal document (PDF) and get it explained in simple words: who is involved, the dates, the money, what to watch out for, and who the document favours. You can also ask questions about it.
+Upload a legal document (PDF) and get it explained in simple words: who is involved, the dates, the money, what to watch out for, who the document favours, and which Indian laws may be relevant. You can also ask questions about it.
 
 Works with English, Hindi and Marathi documents. Uses the [Groq](https://console.groq.com) AI.
 
@@ -17,6 +17,7 @@ openlaw/
 │   ├── rate_limit.py      max 10 documents and 60 questions per hour for each user
 │   ├── services/
 │   │   ├── ai.py          the instructions for the AI, and the calls to Groq
+│   │   ├── laws.py        hand-checked list of Indian laws, with official India Code links
 │   │   └── pdf_reader.py  checks the uploaded PDF and reads its text
 │   └── static/            index.html, style.css, app.js (the page)
 ├── tests/                 pytest tests (they use a fake AI, so no API key is needed)
@@ -35,6 +36,12 @@ openlaw/
    and sends it with each question to `/ask`.
 
 The server doesn't store anything: no database, no saved files.
+
+**Laws that may be relevant:** the AI may only pick laws from the list in `laws.py`,
+by their id. We throw away anything else and add the name and the official link from
+our list ourselves, so the page never shows a made-up law or link. These are suggestions,
+not legal advice. To add a law, find it on [India Code](https://indiacode.gov.in), open its
+page and copy the address into `laws.py`.
 
 If the AI fails or sends an answer we can't read, `ai.py` tries once more before
 showing an error. Documents longer than 60,000 characters are cut, and the page says so.

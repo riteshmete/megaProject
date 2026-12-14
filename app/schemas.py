@@ -57,6 +57,14 @@ class Fairness(FromAI):
         return [to_text(item) for item in value] if isinstance(value, list) else []
 
 
+class RelatedLaw(FromAI):
+    law_id: str = ""        # chosen by the AI from the list in services/laws.py
+    clause: str = ""        # which part of the document it relates to
+    why: str = ""
+    name: str = ""          # filled in by us from the checked list, never by the AI
+    url: str = ""
+
+
 class Analysis(FromAI):
     document_type: str = "Legal document"
     summary: str = ""
@@ -68,6 +76,7 @@ class Analysis(FromAI):
     warnings: list[RiskWarning] = []
     fairness: Fairness = Fairness()
     clauses: list[Clause] = []
+    related_laws: list[RelatedLaw] = []
 
     # Filled in by us, not by the AI
     document_text: str = ""

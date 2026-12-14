@@ -101,6 +101,16 @@ def test_cleans_up_a_messy_answer(fake_groq):
     assert analysis.clauses == []
 
 
+def test_keeps_only_laws_from_the_checked_list(fake_groq):
+    fake_groq.replies = [json.dumps({"related_laws": [
+        {"law_id": "contract_act", "clause": "Late payment", "why": "Penalty for breach."},
+        {"law_id": "invented_act", "clause": "x", "why": "This law doesn't exist."},
+    ]})]
+    analysis = explain_document("some text")
+    assert [law.name for law in analysis.related_laws] == ["The Indian Contract Act, 1872"]
+    assert analysis.related_laws[0].url.startswith("https://indiacode.gov.in/act/")
+
+
 def test_needs_an_api_key(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     with pytest.raises(AIError, match="no GROQ_API_KEY"):

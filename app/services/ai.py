@@ -9,6 +9,7 @@ import groq
 from pydantic import ValidationError
 
 from app.schemas import Analysis
+from app.services.laws import keep_known_laws, laws_for_ai
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 RETRY_WAIT_SECONDS = 2
@@ -32,7 +33,7 @@ Rules:
   in the document (in the document's language).
 - Do not say the document is legal, illegal, valid or invalid. This is not legal advice.
 
-Reply with JSON only, in exactly this shape. Always include ALL 10 keys:
+Reply with JSON only, in exactly this shape. Always include ALL 11 keys:
 {
   "document_type": "e.g. Rental Agreement",
   "summary": "2-3 sentences: what this document is about",
@@ -50,9 +51,19 @@ Reply with JSON only, in exactly this shape. Always include ALL 10 keys:
   },
   "clauses": [
     {"title": "", "original_text": "exact words from the document", "explanation": ""}
+  ],
+  "related_laws": [
+    {"law_id": "an id from the LAWS list below", "clause": "which part of the document", "why": "one sentence"}
   ]
 }
-"""
+
+For "related_laws": pick at most 6 laws, ONLY from this list, using their id.
+Pick a law only if the document really deals with what that law covers (read the
+description carefully, including what it does NOT cover). If none fit, use [].
+Never mention laws or section numbers that are not in this list.
+
+LAWS:
+""" + laws_for_ai()
 
 QUESTION_INSTRUCTIONS = """
 You are OpenLaw. Answer the user's question using ONLY the legal document below.
@@ -102,7 +113,9 @@ def explain_document(text: str) -> Analysis:
     for attempt in (1, 2):
         reply = ask_ai(ANALYZE_INSTRUCTIONS, "DOCUMENT:\n" + text, want_json=True)
         try:
-            return Analysis.model_validate(json.loads(reply))
+            analysis = Analysis.model_validate(json.loads(reply))
+            analysis.related_laws = keep_known_laws(analysis.related_laws)
+            return analysis
         except (json.JSONDecodeError, ValidationError):
             logging.getLogger("openlaw").warning("AI answer %d could not be read", attempt)
 

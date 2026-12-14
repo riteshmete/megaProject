@@ -157,6 +157,16 @@ input[type="text"] {
     color: #b3261e;
 }
 
+.small-note {
+    color: #666;
+    font-size: 13px;
+    margin-top: 0;
+}
+
+a {
+    color: #0066cc;
+}
+
 .disclaimer {
     color: #777;
     font-size: 13px;

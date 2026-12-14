@@ -1,188 +1,62 @@
-# OpenLaw — AI-Powered Legal Document Simplifier & Hardened Render Deployment
+# OpenLaw
 
-**OpenLaw** is a full-stack web application designed to help everyday people easily understand complex legal documents (rental agreements, employment contracts, service agreements, NDAs, divorce agreements, etc.) in plain language.
+Upload a legal document (PDF) and get it explained in simple words: who is involved, the dates, the money, what to watch out for, and who the document favours. You can also ask questions about it.
 
-It extracts text from uploaded PDF documents, analyzes them using Groq ultra-fast LPU AI inference, and presents structured plain-English explanations, key parties, financial obligations, important clauses, risk attention areas, party favorability analysis, and interactive document Q&A.
+Works with English, Hindi and Marathi documents. Uses the [Groq](https://console.groq.com) AI.
 
----
+> OpenLaw uses AI and can make mistakes. It is not legal advice.
 
-## Architecture & Production Hardening
-
-* **Frontend**: HTML5, Vanilla CSS3 (Apple Design System), Vanilla JavaScript
-* **Backend**: Python 3.11/3.12, Flask 3.x, Gunicorn WSGI Server
-* **PDF Processing**: PyMuPDF (`fitz` >= 1.23.0)
-* **AI Analysis**: Groq API (`groq` SDK >= 0.9.0) with primary + fallback model failover
-  - **Primary Model**: `openai/gpt-oss-120b` (120B parameters, 131k token context, ultra-high accuracy reasoning & JSON schema enforcement)
-  - **Fallback Model**: `openai/gpt-oss-20b` (20B parameters, 131k token context, ultra-fast failover backup)
-* **Security & Multi-User Isolation**:
-  - Thread-safe in-memory session store mapping document context to secure UUID session cookies (preventing cross-user document leakage).
-  - PDF binary signature validation (`%PDF-`), MIME check, and 10 MB request size limit (`MAX_CONTENT_LENGTH`).
-  - Strict system instruction & untrusted document content separation (Prompt Injection defense).
-  - Security HTTP headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`).
-  - Structured operational logging without exposing API keys or sensitive document text.
-
----
-
-## Project Structure
+## Project structure
 
 ```
-OpenLaw/
-│
-├── app.py                  # Main Flask backend (routes, session store, PDF extraction, Groq integration)
-├── requirements.txt        # Python package dependencies (Flask, PyMuPDF, groq, gunicorn, etc.)
-├── render.yaml             # Render deployment configuration specification
-├── runtime.txt             # Python runtime declaration (python-3.11.9)
-├── DESIGN.md               # Apple design system specifications & UI tokens
-├── .env.example            # Environment variable template
-├── .gitignore              # Git exclusion file
-├── README.md               # Project documentation & deployment guide
-│
-├── Project_Testing/        # Sample test legal documents (English & Marathi contracts, NDAs, leases)
-│
-├── templates/
-│   └── index.html          # Main responsive user interface
-│
-└── static/
-    ├── style.css           # Clean legal-tech styling & Apple design system components
-    └── script.js           # Dynamic UI logic, loading states, favorability rendering & export tools
+openlaw/
+├── app/
+│   ├── main.py            creates the app: error handling, the page, the routes
+│   ├── routes.py          the endpoints /analyze and /ask
+│   ├── schemas.py         shapes of the data sent to and from /ask
+│   ├── services/
+│   │   ├── ai.py          the instructions for the AI, and the calls to Groq
+│   │   └── pdf_reader.py  checks the uploaded PDF and reads its text
+│   └── static/            index.html, style.css, app.js (the page)
+├── tests/                 pytest tests (they don't call the real AI)
+├── Project_Testing/       sample PDFs to try
+├── pyproject.toml         dependencies and settings
+└── render.yaml            deployment on Render
 ```
 
----
+## How it works
 
-## Project Flow
+1. You choose a PDF. `app.js` sends it to `/analyze`.
+2. `pdf_reader.py` checks it (PDF, max 10 MB) and reads the text.
+3. `ai.py` sends the text to Groq and gets back a JSON explanation.
+4. The page shows the explanation. It also keeps the document text,
+   and sends it with each question to `/ask`.
 
-```
-Upload PDF File  OR  Select Sample Document ("Try Sample Document")
-      │
-      ▼
-Binary Signature (%PDF-) & Size (<= 10MB) Validation
-      │
-      ▼
-PyMuPDF (fitz) Extracts Text In-Memory (No Disk Files Created)
-      │
-      ▼
-Text Stored in Server-Side Session Store (Keyed by User UUID Cookie)
-      │
-      ▼
-Python Sends System Instructions + Untrusted Document Text to Groq AI
-(Auto Failover: primary model `openai/gpt-oss-120b` ➔ fallback `openai/gpt-oss-20b`)
-      │
-      ▼
-Groq Returns Structured JSON Response (Sanitized against default schema)
-      │
-      ▼
-Flask API Delivers Clean JSON Payload to Frontend JavaScript
-      │
-      ▼
-Dashboard Renders Overview, Favorability Engine, Clauses, Risk Areas & Export Tools
-      │
-      ▼
-Interactive Document Q&A (/ask endpoint grounded strictly in user's session document)
-```
+The server doesn't store anything: no database, no saved files.
 
----
-
-## Key Features
-
-1. **Multi-User Isolation**: Every user session receives an isolated server-side context so uploaded contracts are never shared across users.
-2. **PDF Validation & Safety**: Validates PDF signature, caps file size to 10 MB, and bounds text length for AI quota safety.
-3. **Interactive Demo Mode**: Includes pre-configured sample data for instant UI testing without requiring an API key.
-4. **AI Document Simplification**: Plain-English summaries, detailed overviews, parties, important dates, and financial obligations.
-5. **Agreement Favorability Engine**: Evaluates rights, obligations, penalties, and risk distribution between parties.
-6. **Important Clause Breakdown**: Highlights critical clauses with original text excerpts (viewable in an expandable drawer) and simple explanations.
-7. **AI-Identified Attention Areas**: Tags potential risk areas requiring user attention with Low, Medium, or High severity labels.
-8. **Interactive Document Q&A**: Context-aware Q&A allowing users to ask questions grounded strictly in their uploaded document.
-9. **Groq Model Failover & Resilience**: Configured with automatic model failover on 5xx/API availability errors.
-10. **Export & Report Generation**: Download text summary report (`.txt`) or print/save analysis view as PDF.
-11. **Health Monitoring**: Includes `/health` endpoint for uptime monitoring.
-
----
-
-## Setup & Local Testing Instructions
-
-### 1. Prerequisites
-Ensure **Python 3.10+** is installed on your computer.
-
-### 2. Create Virtual Environment
-Open terminal/command prompt in the `OpenLaw` project directory:
+## Run it
 
 ```bash
-# Windows
 python -m venv venv
-venv\Scripts\activate
-
-# macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+pip install -e ".[dev]"
+copy .env.example .env         # macOS/Linux: cp .env.example .env
 ```
 
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-Copy `.env.example` to `.env`:
+Put your Groq key in `.env`, then:
 
 ```bash
-# Windows
-copy .env.example .env
-
-# macOS/Linux
-cp .env.example .env
+uvicorn app.main:app --reload
 ```
 
-Open `.env` and add your **Groq API Key** (Get one at [Groq Console](https://console.groq.com/keys)):
+Open http://127.0.0.1:8000
 
-```env
-GROQ_API_KEY=your_actual_groq_api_key_here
-GROQ_MODEL=openai/gpt-oss-120b
-GROQ_FALLBACK_MODEL=openai/gpt-oss-20b
-FLASK_DEBUG=false
-SECRET_KEY=local_development_secret_key
-PORT=5000
-```
-
-### 5. Running Locally (Development Mode)
-```bash
-python app.py
-```
-
-### 6. Testing Production Mode (Gunicorn)
-Run the application using Gunicorn:
+## Run the tests
 
 ```bash
-gunicorn app:app --bind 127.0.0.1:5000
+pytest
 ```
 
-Open your browser and navigate to `http://127.0.0.1:5000` or test the health endpoint at `http://127.0.0.1:5000/health`.
+## Deploy on Render
 
----
-
-## Deploying to Render
-
-1. **Push Code to GitHub**: Commit all hardened files to your GitHub repository.
-2. **Create New Web Service**: Log in to [Render](https://render.com) and click **New Web Service**.
-3. **Connect Repository**: Select your `OpenLaw` repository.
-4. **Configure Deployment Settings**:
-   - **Name**: `openlaw` (or your preferred service name)
-   - **Environment**: `Python`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `gunicorn app:app`
-5. **Add Environment Variables**:
-   Add the following variables under **Environment Variables** in Render:
-   - `GROQ_API_KEY`: *(Your Groq API key)*
-   - `GROQ_MODEL`: `openai/gpt-oss-120b`
-   - `GROQ_FALLBACK_MODEL`: `openai/gpt-oss-20b`
-   - `FLASK_DEBUG`: `false`
-   - `SECRET_KEY`: *(Generate a random secret string)*
-6. **Deploy**: Click **Deploy Web Service**.
-7. **Verify Deployment**:
-   - Access `https://<your-render-app>.onrender.com/health` (should return `{"status": "ok"}`).
-   - Upload a test legal PDF and run analysis & document Q&A.
-
----
-
-## Legal Disclaimer
-
-*OpenLaw provides AI-generated explanations for informational and educational purposes only. It does not provide legal advice and should not replace consultation with a qualified legal professional.*
+`render.yaml` is ready. Set `GROQ_API_KEY` in the Render dashboard.

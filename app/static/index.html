@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenLaw — Understand your legal documents</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>OpenLaw</h1>
+<p class="subtitle">Upload a legal document (PDF) and get it explained in simple words.</p>
+
+<!-- ========== 1. Upload ========== -->
+<form id="uploadForm" class="panel">
+    <input type="file" id="pdfInput" name="file" accept=".pdf,application/pdf" required>
+    <button type="submit" id="analyzeBtn">Explain this document</button>
+</form>
+
+<div id="errorBox" class="error" hidden></div>
+
+<!-- ========== 2. Results (filled in by app.js) ========== -->
+<div id="results" hidden>
+
+    <div class="panel">
+        <h2 id="docType"></h2>
+        <p id="summary"></p>
+        <p id="simpleExplanation" class="highlight"></p>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Parties</h3>
+            <ul id="parties"></ul>
+        </div>
+        <div class="panel">
+            <h3>Important dates</h3>
+            <ul id="dates"></ul>
+        </div>
+        <div class="panel">
+            <h3>Money</h3>
+            <ul id="money"></ul>
+        </div>
+        <div class="panel">
+            <h3>Key points</h3>
+            <ul id="keyPoints"></ul>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Things to watch out for</h3>
+        <div id="warnings"></div>
+    </div>
+
+    <div class="panel">
+        <h3>Who does this document favour?</h3>
+        <p><strong id="favoredParty"></strong></p>
+        <ul id="fairnessReasons"></ul>
+    </div>
+
+    <div class="panel">
+        <h3>Important clauses</h3>
+        <div id="clauses"></div>
+    </div>
+
+    <!-- ========== 3. Ask a question ========== -->
+    <div class="panel">
+        <h3>Ask a question about this document</h3>
+        <form id="askForm" class="ask-row">
+            <input type="text" id="questionInput" placeholder="e.g. Can I leave before the contract ends?" required>
+            <button type="submit" id="askBtn">Ask</button>
+        </form>
+        <div id="answers"></div>
+    </div>
+</div>
+
+<p class="disclaimer">OpenLaw uses AI and can make mistakes. It is not legal advice — talk to a lawyer before signing anything important.</p>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+/* Make the "hidden" attribute always win over display rules below */
+[hidden] {
+    display: none !important;
+}
+
+/* Page */
+body {
+    font-family: system-ui, Arial, sans-serif;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 20px;
+    background: #f5f5f7;
+    color: #222;
+    line-height: 1.5;
+}
+
+h1 {
+    margin-bottom: 4px;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+.subtitle {
+    margin-top: 0;
+    color: #666;
+}
+
+/* White boxes */
+.panel {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Two columns of small boxes (one column on phones) */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+}
+
+@media (max-width: 700px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Buttons and inputs */
+button {
+    background: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #999;
+    cursor: wait;
+}
+
+input[type="text"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+#uploadForm {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.ask-row {
+    display: flex;
+    gap: 10px;
+}
+
+.ask-row input {
+    flex: 1;
+}
+
+/* Red error box */
+.error {
+    background: #fdecea;
+    color: #b3261e;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+
+.highlight {
+    background: #eef5ff;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* One warning / clause / answer */
+.item {
+    border-top: 1px solid #eee;
+    padding: 10px 0;
+}
+
+.item:first-child {
+    border-top: none;
+}
+
+.quote {
+    color: #555;
+    font-style: italic;
+    border-left: 3px solid #ccc;
+    padding-left: 10px;
+}
+
+/* Warning levels */
+.level {
+    font-size: 12px;
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-left: 6px;
+}
+
+.level-low {
+    background: #e6f4ea;
+    color: #1e7e34;
+}
+
+.level-medium {
+    background: #fff4e0;
+    color: #a15c00;
+}
+
+.level-high {
+    background: #fdecea;
+    color: #b3261e;
+}
+
+.disclaimer {
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+}

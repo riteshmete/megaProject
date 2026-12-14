@@ -13,12 +13,14 @@ openlaw/
 ├── app/
 │   ├── main.py            creates the app: error handling, the page, the routes
 │   ├── routes.py          the endpoints /analyze and /ask
-│   ├── schemas.py         shapes of the data sent to and from /ask
+│   ├── schemas.py         shapes of the data sent and received (also cleans up the AI's answer)
+│   ├── rate_limit.py      max 10 documents and 60 questions per hour for each user
 │   ├── services/
 │   │   ├── ai.py          the instructions for the AI, and the calls to Groq
 │   │   └── pdf_reader.py  checks the uploaded PDF and reads its text
 │   └── static/            index.html, style.css, app.js (the page)
-├── tests/                 pytest tests (they don't call the real AI)
+├── tests/                 pytest tests (they use a fake AI, so no API key is needed)
+├── .github/workflows/     runs the tests on GitHub after every push
 ├── Project_Testing/       sample PDFs to try
 ├── pyproject.toml         dependencies and settings
 └── render.yaml            deployment on Render
@@ -33,6 +35,9 @@ openlaw/
    and sends it with each question to `/ask`.
 
 The server doesn't store anything: no database, no saved files.
+
+If the AI fails or sends an answer we can't read, `ai.py` tries once more before
+showing an error. Documents longer than 60,000 characters are cut, and the page says so.
 
 ## Run it
 

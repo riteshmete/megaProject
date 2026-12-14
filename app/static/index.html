@@ -22,6 +22,10 @@
 <!-- ========== 2. Results (filled in by app.js) ========== -->
 <div id="results" hidden>
 
+    <div id="cutNote" class="note" hidden>
+        This document is very long, so only its first part was read. Things near the end may be missing.
+    </div>
+
     <div class="panel">
         <h2 id="docType"></h2>
         <p id="summary"></p>
@@ -70,6 +74,7 @@
             <input type="text" id="questionInput" placeholder="e.g. Can I leave before the contract ends?" required>
             <button type="submit" id="askBtn">Ask</button>
         </form>
+        <div id="askError" class="error" hidden></div>
         <div id="answers"></div>
     </div>
 </div>

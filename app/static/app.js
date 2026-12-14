@@ -1,7 +1,9 @@
 // ---------- 1. Find the elements we need on the page ----------
 const uploadForm = document.getElementById("uploadForm");
 const analyzeBtn = document.getElementById("analyzeBtn");
-const errorBox = document.getElementById("errorBox");
+const errorBox = document.getElementById("errorBox");     // for upload problems, at the top
+const askError = document.getElementById("askError");     // for question problems, under the question box
+const cutNote = document.getElementById("cutNote");
 const results = document.getElementById("results");
 const askForm = document.getElementById("askForm");
 const askBtn = document.getElementById("askBtn");
@@ -11,13 +13,13 @@ const answers = document.getElementById("answers");
 // The document's text, kept here so we can send it along with each question
 let documentText = "";
 
-function showError(message) {
-    errorBox.textContent = message;
-    errorBox.hidden = false;
+function showError(box, message) {
+    box.textContent = message;
+    box.hidden = false;
 }
 
-function clearError() {
-    errorBox.hidden = true;
+function clearError(box) {
+    box.hidden = true;
 }
 
 // ---------- 2. Small helpers to put text on the page ----------
@@ -44,6 +46,7 @@ function fillList(id, items) {
 
 // ---------- 3. Show the AI's explanation ----------
 function showResults(data) {
+    cutNote.hidden = !data.was_cut;
     document.getElementById("docType").textContent = data.document_type || "Legal document";
     document.getElementById("summary").textContent = data.summary || "";
     document.getElementById("simpleExplanation").textContent = data.simple_explanation || "";
@@ -85,6 +88,7 @@ function showResults(data) {
     });
 
     answers.innerHTML = "";   // old answers belong to the old document
+    clearError(askError);
     results.hidden = false;
 }
 
@@ -92,7 +96,7 @@ function showResults(data) {
 uploadForm.addEventListener("submit", async function (event) {
     event.preventDefault();   // stop the browser's normal page reload
 
-    clearError();
+    clearError(errorBox);
     results.hidden = true;
     analyzeBtn.disabled = true;
     analyzeBtn.textContent = "Reading the document... (up to a minute)";
@@ -102,7 +106,7 @@ uploadForm.addEventListener("submit", async function (event) {
         const response = await fetch("/analyze", { method: "POST", body: new FormData(uploadForm) });
 
         if (!response.ok) {
-            showError(await response.text());   // the backend's error message
+            showError(errorBox, await response.text());   // the backend's error message
             return;
         }
 
@@ -110,7 +114,7 @@ uploadForm.addEventListener("submit", async function (event) {
         documentText = data.document_text;
         showResults(data);
     } catch (error) {
-        showError("Could not reach the server: " + error.message);
+        showError(errorBox, "Could not reach the server: " + error.message);
     } finally {
         analyzeBtn.disabled = false;
         analyzeBtn.textContent = "Explain this document";
@@ -124,7 +128,7 @@ askForm.addEventListener("submit", async function (event) {
     const question = questionInput.value.trim();
     if (!question) return;
 
-    clearError();
+    clearError(askError);
     askBtn.disabled = true;
     askBtn.textContent = "Thinking...";
 
@@ -136,7 +140,7 @@ askForm.addEventListener("submit", async function (event) {
         });
 
         if (!response.ok) {
-            showError(await response.text());
+            showError(askError, await response.text());
             return;
         }
 
@@ -149,7 +153,7 @@ askForm.addEventListener("submit", async function (event) {
         answers.prepend(item);
         questionInput.value = "";
     } catch (error) {
-        showError("Could not reach the server: " + error.message);
+        showError(askError, "Could not reach the server: " + error.message);
     } finally {
         askBtn.disabled = false;
         askBtn.textContent = "Ask";

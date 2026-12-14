@@ -4,6 +4,7 @@ import pymupdf
 
 MAX_PDF_BYTES = 10 * 1024 * 1024   # 10 MB
 MAX_TEXT_CHARS = 60000             # longer documents are cut, so the AI request stays small
+CUT_NOTE = "\n\n[The rest of the document was cut because it is too long.]"
 
 # Browsers send one of these for a .pdf file ("application/octet-stream" means "unknown type").
 # That's fine - the "%PDF" check below looks at the real file content anyway.
@@ -32,8 +33,8 @@ def validate_pdf(filename: str | None, content_type: str | None, data: bytes) ->
         raise InvalidInputError("This file is not a valid PDF.")
 
 
-def read_text(data: bytes) -> str:
-    """Returns all the text in the PDF, page by page."""
+def read_text(data: bytes) -> tuple[str, bool]:
+    """Returns the text in the PDF, and True if it was too long and had to be cut."""
     try:
         with pymupdf.open(stream=data, filetype="pdf") as pdf:
             pages = [page.get_text() for page in pdf]
@@ -47,6 +48,6 @@ def read_text(data: bytes) -> str:
         raise InvalidInputError("No readable text was found. The PDF may be a scan (image only).")
 
     if len(text) > MAX_TEXT_CHARS:
-        text = text[:MAX_TEXT_CHARS] + "\n\n[The rest of the document was cut because it is too long.]"
+        return text[:MAX_TEXT_CHARS] + CUT_NOTE, True
 
-    return text
+    return text, False

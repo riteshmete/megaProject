@@ -3,7 +3,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from app.services.pdf_reader import MAX_TEXT_CHARS, InvalidInputError, read_text, validate_pdf
+from app.services.pdf_reader import CUT_NOTE, MAX_TEXT_CHARS, InvalidInputError, read_text, validate_pdf
 
 SAMPLES = Path(__file__).parent.parent / "Project_Testing"
 
@@ -50,8 +50,9 @@ def test_rejects_too_large_file():
 
 # ---------- read_text ----------
 def test_reads_text():
-    text = read_text(make_pdf("This agreement is between Amol and Sneha."))
+    text, was_cut = read_text(make_pdf("This agreement is between Amol and Sneha."))
     assert "Amol and Sneha" in text
+    assert was_cut is False
 
 
 def test_rejects_pdf_without_text():
@@ -70,16 +71,17 @@ def test_cuts_very_long_documents():
             pdf.new_page().insert_text((20, 20), ("word " * 20 + "\n") * 60, fontsize=6)
         data = pdf.tobytes()
 
-    text = read_text(data)
-    assert len(text) <= MAX_TEXT_CHARS + 100
-    assert text.endswith("[The rest of the document was cut because it is too long.]")
+    text, was_cut = read_text(data)
+    assert was_cut is True
+    assert len(text) == MAX_TEXT_CHARS + len(CUT_NOTE)
+    assert text.endswith(CUT_NOTE)
 
 
 def test_reads_sample_english_pdf():
-    text = read_text((SAMPLES / "Service Agreement_with names.pdf").read_bytes())
+    text, _ = read_text((SAMPLES / "Service Agreement_with names.pdf").read_bytes())
     assert "Arjun Mehta" in text
 
 
 def test_reads_sample_marathi_pdf():
-    text = read_text((SAMPLES / "परस्पर संमतीने घटस्फोटाचा करारनामा_1.pdf").read_bytes())
+    text, _ = read_text((SAMPLES / "परस्पर संमतीने घटस्फोटाचा करारनामा_1.pdf").read_bytes())
     assert "देशमुख" in text

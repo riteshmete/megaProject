@@ -3,7 +3,9 @@ services:
     name: openlaw
     env: python
     buildCommand: pip install .
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # --proxy-headers: Render sits in front of the app, so read the user's real IP
+    # address from its headers (needed for the rate limit)
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
     envVars:
       - key: GROQ_API_KEY
         sync: false

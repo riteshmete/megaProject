@@ -97,6 +97,19 @@ input[type="text"] {
     margin-bottom: 20px;
 }
 
+/* Yellow note, e.g. "only the first part was read" */
+.note {
+    background: #fff8e1;
+    color: #7a5600;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+
+#askError {
+    margin: 12px 0 0;
+}
+
 .highlight {
     background: #eef5ff;
     border-radius: 8px;

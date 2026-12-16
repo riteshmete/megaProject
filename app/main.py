@@ -8,7 +8,6 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.rate_limit import TooManyRequestsError
 from app.routes import router
 from app.services.ai import AIError
 from app.services.pdf_reader import InvalidInputError
@@ -29,11 +28,6 @@ app.include_router(router)
 async def handle_invalid_input(request: Request, error: InvalidInputError):
     # Our own checks failed: send the message as plain text, shown in the red box
     return PlainTextResponse(str(error), status_code=400)
-
-
-@app.exception_handler(TooManyRequestsError)
-async def handle_too_many_requests(request: Request, error: TooManyRequestsError):
-    return PlainTextResponse(str(error), status_code=429)
 
 
 @app.exception_handler(AIError)

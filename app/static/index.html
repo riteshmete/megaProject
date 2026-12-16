@@ -22,10 +22,6 @@
 <!-- ========== 2. Results (filled in by app.js) ========== -->
 <div id="results" hidden>
 
-    <div id="cutNote" class="note" hidden>
-        This document is very long, so only its first part was read. Things near the end may be missing.
-    </div>
-
     <div class="panel">
         <h2 id="docType"></h2>
         <p id="summary"></p>
@@ -67,15 +63,6 @@
         <div id="clauses"></div>
     </div>
 
-    <div class="panel">
-        <h3>Laws that may be relevant</h3>
-        <p class="small-note">
-            Suggested by AI from a short, hand-checked list of Indian laws. Links open the official text on
-            India Code. This is not legal advice: ask a lawyer whether a law applies to your case.
-        </p>
-        <div id="relatedLaws"></div>
-    </div>
-
     <!-- ========== 3. Ask a question ========== -->
     <div class="panel">
         <h3>Ask a question about this document</h3>
@@ -83,7 +70,6 @@
             <input type="text" id="questionInput" placeholder="e.g. Can I leave before the contract ends?" required>
             <button type="submit" id="askBtn">Ask</button>
         </form>
-        <div id="askError" class="error" hidden></div>
         <div id="answers"></div>
     </div>
 </div>

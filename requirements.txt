@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+# lets FastAPI read uploaded files
+python-multipart
+# reads text from PDFs
+pymupdf
+# the AI
+groq
+# reads the .env file
+python-dotenv
+
+# only needed to run the tests
+pytest
+httpx

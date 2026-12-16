@@ -1,62 +1,62 @@
 # OpenLaw
 
-Upload a legal document (PDF) and get it explained in simple words: who is involved, the dates, the money, what to watch out for, and who the document favours. You can also ask questions about it.
+Upload a legal document (PDF) and get it explained in simple words. Made for Indian legal
+documents, in English, Hindi, Marathi and other languages.
 
-Works with English, Hindi and Marathi documents. Uses the [Groq](https://console.groq.com) AI.
+## What it does
 
-> OpenLaw uses AI and can make mistakes. It is not legal advice.
+- Explains the document: summary, parties, dates, money, clauses, and things to look at carefully
+- Shows which party the document favors, and why
+- Answers questions about the document
+- Lets you download the explanation as a text file, or print it
+- Has a sample document, so you can look around without uploading anything
 
 ## Project structure
 
 ```
-openlaw/
-├── app/
-│   ├── main.py            creates the app: error handling, the page, the routes
-│   ├── routes.py          the endpoints /analyze and /ask
-│   ├── schemas.py         shapes of the data sent to and from /ask
-│   ├── services/
-│   │   ├── ai.py          the instructions for the AI, and the calls to Groq
-│   │   └── pdf_reader.py  checks the uploaded PDF and reads its text
-│   └── static/            index.html, style.css, app.js (the page)
-├── tests/                 pytest tests (they don't call the real AI)
-├── Project_Testing/       sample PDFs to try
-├── pyproject.toml         dependencies and settings
-└── render.yaml            deployment on Render
+app/
+  main.py               creates the FastAPI app, the page and the error messages
+  routes.py             the API endpoints: /analyze and /ask
+  schemas.py            the shapes of the data
+  services/
+    ai.py               talks to the Groq AI
+    pdf_reader.py       checks the PDF and reads its text
+  templates/index.html  the page
+  static/               the page's CSS, JavaScript and sample document
+tests/                  automatic tests (they don't use the real AI)
+Project_Testing/        sample PDFs to try
 ```
 
-## How it works
+## Run it on your computer
 
-1. You choose a PDF. `app.js` sends it to `/analyze`.
-2. `pdf_reader.py` checks it (PDF, max 10 MB) and reads the text.
-3. `ai.py` sends the text to Groq and gets back a JSON explanation.
-4. The page shows the explanation. It also keeps the document text,
-   and sends it with each question to `/ask`.
-
-The server doesn't store anything: no database, no saved files.
-
-## Run it
+You need Python 3.11 or newer, and a free API key from [Groq](https://console.groq.com/keys).
 
 ```bash
-python -m venv venv
-venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
-pip install -e ".[dev]"
-copy .env.example .env         # macOS/Linux: cp .env.example .env
+pip install -r requirements.txt
 ```
 
-Put your Groq key in `.env`, then:
+Copy `.env.example` to `.env` and put your key in it. Then start the app:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000
+Open http://127.0.0.1:8000. The API docs are at http://127.0.0.1:8000/docs.
 
-## Run the tests
+To run the tests: `python -m pytest`
 
-```bash
-pytest
-```
+## Limits
 
-## Deploy on Render
+- PDFs up to 10 MB. Scanned PDFs (only images) don't work, because there is no text to read.
+- Groq's free plan allows about 8,000 tokens per minute, so only the first 8-10 pages of a
+  long document are analyzed. The page tells you when this happens. On a paid plan you can
+  raise `MAX_TEXT_BYTES` in `app/services/pdf_reader.py`.
+- The document's text is sent to Groq to be explained. OpenLaw itself doesn't save it.
 
-`render.yaml` is ready. Set `GROQ_API_KEY` in the Render dashboard.
+## Deploy to Render
+
+`render.yaml` has all the settings. Add your `GROQ_API_KEY` under Environment Variables.
+
+## Disclaimer
+
+The explanations are written by AI and are for information only. This is not legal advice.

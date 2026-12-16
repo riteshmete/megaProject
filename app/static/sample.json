@@ -1,0 +1,52 @@
+{
+  "document_language": "English",
+  "document_type": "Residential Lease Agreement (Sample)",
+  "summary": "An 11-month rental agreement for a flat in Pune, Maharashtra.",
+  "simple_explanation": "Arjun Mehta rents his flat to BluePeak Solutions for 11 months at ₹35,000 per month, with a ₹1,00,000 security deposit. Either side can end the agreement with 30 days' written notice.",
+  "parties": ["Arjun Mehta: Landlord", "BluePeak Solutions: Tenant"],
+  "important_dates": ["Start date: 15 August 2026", "Duration: 11 months", "Rent due: 5th of every month"],
+  "financial_obligations": ["Monthly rent: ₹35,000", "Security deposit: ₹1,00,000 (refundable)", "Maintenance: ₹3,000 per month", "Late fee: 2% per month after 10 days"],
+  "key_points": ["The landlord pays for major structural repairs.", "Subletting needs the landlord's written approval."],
+  "rights": ["The tenant gets the deposit back within 15 days of handover, minus damages."],
+  "responsibilities": ["The tenant must keep the flat clean and in good condition."],
+  "termination_conditions": ["Either party can end the agreement with 30 days' written notice."],
+  "important_clauses": [
+    {
+      "clause": "Notice Period",
+      "original_text": "Either party may terminate this agreement by giving 30 days written notice.",
+      "simple_explanation": "You or the landlord can end the tenancy with one month's notice.",
+      "importance": "High"
+    },
+    {
+      "clause": "Subletting",
+      "original_text": "The Tenant shall not sublet the premises without the written approval of the Landlord.",
+      "simple_explanation": "The tenant can't rent the flat to someone else unless the landlord agrees in writing.",
+      "importance": "Medium"
+    }
+  ],
+  "attention_areas": [
+    {
+      "title": "Late Payment Fee",
+      "description": "A fee of 2% per month is charged when rent is more than 10 days late.",
+      "severity": "Medium"
+    }
+  ],
+  "overall_attention_level": "Medium",
+  "favorability_analysis": {
+    "favored_party": "Arjun Mehta (Landlord)",
+    "party_scores": [
+      { "party": "Arjun Mehta (Landlord)", "score": 65 },
+      { "party": "BluePeak Solutions (Tenant)", "score": 35 }
+    ],
+    "confidence": "High",
+    "verdict": "Moderately favors the landlord",
+    "overall_assessment": "The landlord is better protected because of the late fee and the subletting rule, but both sides have the same right to end the agreement.",
+    "reasons": ["The tenant pays a 2% monthly fee on late rent.", "The tenant can't sublet without the landlord's approval."],
+    "supporting_clauses": [
+      { "clause": "Late Fee", "target_party": "Landlord", "explanation": "Protects the landlord from late rent." },
+      { "clause": "Notice Period", "target_party": "Both", "explanation": "Both sides can leave with 30 days' notice." }
+    ]
+  },
+  "was_cut": false,
+  "document_text": "RESIDENTIAL LEASE AGREEMENT\n\nThis agreement is between Arjun Mehta (Landlord) and BluePeak Solutions (Tenant) for a flat in Pune, Maharashtra. It starts on 15 August 2026 and lasts 11 months.\n\n1. Rent: The Tenant shall pay Rs. 35,000 per month, on or before the 5th of every month, and Rs. 3,000 per month for maintenance.\n2. Late Fee: If rent is more than 10 days late, a fee of 2% per month is charged.\n3. Security Deposit: The Tenant shall pay Rs. 1,00,000. It is refunded within 15 days of handover, minus the cost of damages.\n4. Notice Period: Either party may terminate this agreement by giving 30 days written notice.\n5. Subletting: The Tenant shall not sublet the premises without the written approval of the Landlord.\n6. Repairs: The Landlord pays for major structural repairs. The Tenant shall keep the premises clean and in good condition."
+}

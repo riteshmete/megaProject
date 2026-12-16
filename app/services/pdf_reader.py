@@ -3,28 +3,25 @@
 import pymupdf
 
 MAX_PDF_BYTES = 10 * 1024 * 1024   # 10 MB
-MAX_TEXT_CHARS = 60000             # longer documents are cut, so the AI request stays small
 
-# Browsers send one of these for a .pdf file ("application/octet-stream" means "unknown type").
-# That's fine - the "%PDF" check below looks at the real file content anyway.
-ALLOWED_PDF_TYPES = {"application/pdf", "application/x-pdf", "application/octet-stream"}
+# Groq's free plan accepts about 8,000 tokens per minute, and a larger request is refused.
+# 24,000 bytes is about 5,000 tokens (8-10 pages), which leaves room for the answer.
+# We count bytes, not characters, because Hindi and Marathi letters use more tokens.
+MAX_TEXT_BYTES = 24_000
 
 
 class InvalidInputError(Exception):
     """Raised when the user sent something we can't use. The message is shown to the user."""
 
 
-def validate_pdf(filename: str | None, content_type: str | None, data: bytes) -> None:
+def validate_pdf(filename: str | None, data: bytes) -> None:
     if not data:
-        raise InvalidInputError("Please choose a PDF file.")
+        raise InvalidInputError("This file is empty. Please choose a PDF file.")
 
     if len(data) > MAX_PDF_BYTES:
         raise InvalidInputError("The PDF is too large. Maximum size is 10 MB.")
 
     if not filename or not filename.lower().endswith(".pdf"):
-        raise InvalidInputError("Only PDF files (.pdf) are allowed.")
-
-    if content_type and content_type.lower() not in ALLOWED_PDF_TYPES:
         raise InvalidInputError("Only PDF files (.pdf) are allowed.")
 
     # Every real PDF starts with the bytes "%PDF", whatever its name says
@@ -46,7 +43,14 @@ def read_text(data: bytes) -> str:
     if len(text) < 20:
         raise InvalidInputError("No readable text was found. The PDF may be a scan (image only).")
 
-    if len(text) > MAX_TEXT_CHARS:
-        text = text[:MAX_TEXT_CHARS] + "\n\n[The rest of the document was cut because it is too long.]"
-
     return text
+
+
+def cut_text(text: str) -> tuple[str, bool]:
+    """Cuts a long document to the size the AI accepts. Also says if anything was cut."""
+    data = text.encode("utf-8", errors="ignore")
+    if len(data) <= MAX_TEXT_BYTES:
+        return text, False
+
+    # errors="ignore" drops the last letter if the cut went through the middle of it
+    return data[:MAX_TEXT_BYTES].decode("utf-8", errors="ignore"), True
